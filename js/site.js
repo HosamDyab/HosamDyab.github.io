@@ -2,13 +2,15 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const root = document.documentElement;
+  const base = root.dataset.base || '';
+  const de = root.lang === 'de';
 
   // Theme. Storage can be blocked, so the site must work without it.
   const THEMES = { dark: 'moon', light: 'sun', matrix: 'matrix' };
   const motion = root.classList.contains('motion');
   const apply = (theme) => {
     root.dataset.theme = theme;
-    $('#theme use').setAttribute('href', `assets/icons.svg#i-${THEMES[theme]}`);
+    $('#theme use').setAttribute('href', `${base}assets/icons.svg#i-${THEMES[theme]}`);
   };
   apply(root.dataset.theme);
   window.setTheme = (theme) => {
@@ -87,11 +89,11 @@
     const label = $('span', copy);
     try {
       await navigator.clipboard.writeText(copy.dataset.copy);
-      label.textContent = 'Copied';
+      label.textContent = de ? 'Kopiert' : 'Copied';
     } catch {
-      label.textContent = 'Press Ctrl+C';
+      label.textContent = de ? 'Strg+C drücken' : 'Press Ctrl+C';
     }
-    setTimeout(() => { label.textContent = 'Copy'; }, 2000);
+    setTimeout(() => { label.textContent = de ? 'Kopieren' : 'Copy'; }, 2000);
   });
 
   // Reveal on scroll
@@ -123,7 +125,7 @@
       if (el.dataset.run !== id) return;
       const t = Math.min(1, (now - start) / 1500);
       const v = from + (end - from) * (1 - (1 - t) ** 4);
-      el.textContent = v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      el.textContent = v.toLocaleString(de ? 'de-DE' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

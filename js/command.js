@@ -2,6 +2,9 @@
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const base = document.documentElement.dataset.base || '';
+  const de = document.documentElement.lang === 'de';
+  const DE = { Section: 'Kapitel', Action: 'Aktion', Project: 'Projekt', Certificate: 'Zertifikat', Command: 'Befehl', Theme: 'Farben', Languages: 'Sprachen', 'Play my story': 'Geschichte abspielen', 'Play my CTF': 'Mein CTF spielen', 'View CV (English)': 'CV (Englisch)', 'View Lebenslauf (German)': 'Lebenslauf (Deutsch)', 'Write an email': 'E-Mail schreiben', 'ClassTrack website': 'Website von ClassTrack', 'YouTube channel': 'YouTube-Kanal' };
   const text = (el) => el.textContent.trim();
   const open = (url) => { window.open(url, '_blank', 'noopener'); };
   const jump = (hash) => { $(hash).scrollIntoView(); history.replaceState(null, '', hash); };
@@ -29,7 +32,7 @@
     ls: () => $$('main section[id]').map((s) => s.id),
     sudo: () => ['hosam is already root here. Try: contact'],
     story: { leave: story },
-    ctf: { leave: () => { location.href = 'play/'; } },
+    ctf: { leave: () => { location.href = `${base}play/`; } },
     cv: { leave: cv },
     lebenslauf: { leave: lebenslauf },
     github: { leave: () => open(LINKS.github) },
@@ -83,7 +86,7 @@
     ...$$('#menu a').map((a) => ({ name: text(a), kind: 'Section', more: '', act: () => jump(a.hash) })),
     { name: 'Languages', kind: 'Section', more: 'german deutsch arabic english', act: () => jump('#languages') },
     { name: 'Play my story', kind: 'Action', more: 'intro film vienna cairo', act: story },
-    { name: 'Play my CTF', kind: 'Action', more: 'capture the flag puzzles challenges ctf-lab', act: () => { location.href = 'play/'; } },
+    { name: 'Play my CTF', kind: 'Action', more: 'capture the flag puzzles challenges ctf-lab', act: () => { location.href = `${base}play/`; } },
     { name: 'View CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
     { name: 'View Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
     { name: 'Write an email', kind: 'Action', more: 'contact hire job', act: () => { location.href = 'mailto:dyabhosamm@gmail.com'; } },
@@ -94,7 +97,7 @@
     ...$$('.vid').map((v) => ({ name: text($('b', v)), kind: 'Video', more: 'youtube', act: () => open(v.href) })),
     ...Object.entries(LINKS).map(([k, url]) => ({ name: { github: 'GitHub', linkedin: 'LinkedIn', youtube: 'YouTube channel' }[k], kind: 'Link', more: k, act: () => open(url) })),
     ...['dark', 'light', 'matrix'].map((t) => ({ name: `Theme: ${t}`, kind: 'Theme', more: '', act: () => window.setTheme(t) })),
-  ];
+  ].map((i) => (de ? { ...i, more: `${i.more} ${i.name}`, name: DE[i.name] || i.name, label: DE[i.kind] || i.kind } : i));
   let found = [];
   let active = 0;
 
@@ -125,7 +128,7 @@
       row.id = `cmd-${i}`;
       row.setAttribute('role', 'option');
       name.textContent = item.kind === 'Command' ? `$ ${item.name}` : item.name;
-      kind.textContent = item.kind;
+      kind.textContent = item.label || (de && DE[item.kind]) || item.kind;
       row.append(name, kind);
       row.addEventListener('click', () => pick(item));
       row.addEventListener('pointermove', () => { if (active !== i) { active = i; mark(); } });
@@ -133,7 +136,7 @@
     }));
     if (!found.length) {
       const p = document.createElement('p');
-      p.textContent = 'Nothing found. Type help to see the commands.';
+      p.textContent = de ? 'Nichts gefunden. Mit help sehen Sie die Befehle.' : 'Nothing found. Type help to see the commands.';
       list.append(p);
     }
     mark();

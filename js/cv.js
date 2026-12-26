@@ -10,7 +10,7 @@
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.lang === lang)));
     canvas.setAttribute('aria-label', label[lang]);
     const image = new Image();
-    image.src = `assets/images/cv/${lang}.webp`;
+    image.src = `${document.documentElement.dataset.base || ''}assets/images/cv/${lang}.webp`;
     await image.decode();
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
