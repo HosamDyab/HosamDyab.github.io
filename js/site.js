@@ -43,11 +43,25 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  const links = new Map($$('#menu a:not(.btn)').map((a) => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver((entries) => {
-    for (const entry of entries) links.get(entry.target.id)?.classList.toggle('at', entry.isIntersecting);
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  $$('section[id]').forEach((s) => spy.observe(s));
+  // The menu lights up the part of the page that is on the screen. Parts without
+  // their own menu entry keep the entry before them.
+  const links = $$('#menu a');
+  const parts = $$('[data-c]');
+  const here = $('#here');
+  const locate = () => {
+    let part = parts[0];
+    let link = null;
+    for (const p of parts) {
+      if (p.getBoundingClientRect().top > innerHeight * 0.45) break;
+      part = p;
+      link = links.find((a) => a.hash === `#${p.id}`) || link;
+    }
+    if (scrollY + innerHeight > root.scrollHeight - 4) link = links.at(-1);
+    links.forEach((a) => { a.classList.toggle('at', a === link); if (a === link) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (here.textContent !== part.dataset.c) here.textContent = part.dataset.c;
+  };
+  addEventListener('scroll', locate, { passive: true });
+  locate();
 
   // Tabs show one group at a time.
   $$('.tabs').forEach((bar) => {
