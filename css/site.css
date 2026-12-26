@@ -442,3 +442,4 @@ html:not(.motion) .rail,html:not(.motion) #auto{display:none}
 .k1{--k:1}.k2{--k:2}.k3{--k:3}
 .lang li>span{flex-wrap:wrap;gap:2px 12px}.lang span b{white-space:nowrap}
 @media (max-width:720px){.mt-r{top:92px}.motion .ring{position:relative}}
+main{overflow-x:clip}
