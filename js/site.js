@@ -2,22 +2,25 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const root = document.documentElement;
-  root.classList.add('js');
 
   // Theme. Storage can be blocked, so the site must work without it.
-  const store = {
-    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } },
-  };
-  const setTheme = (theme) => {
+  const THEMES = { dark: 'moon', light: 'sun', matrix: 'matrix' };
+  const motion = root.classList.contains('motion');
+  const apply = (theme) => {
     root.dataset.theme = theme;
-    $('#theme use').setAttribute('href', `assets/icons.svg#i-${theme === 'dark' ? 'sun' : 'moon'}`);
+    $('#theme use').setAttribute('href', `assets/icons.svg#i-${THEMES[theme]}`);
   };
-  setTheme(store.get('site-theme') === 'light' ? 'light' : 'dark');
+  apply(root.dataset.theme);
+  window.setTheme = (theme) => {
+    if (!Object.hasOwn(THEMES, theme || '')) return false;
+    if (motion && document.startViewTransition) document.startViewTransition(() => apply(theme));
+    else apply(theme);
+    try { localStorage.setItem('site-theme', theme); } catch { /* not remembered */ }
+    return true;
+  };
   $('#theme').addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    store.set('site-theme', next);
+    const names = Object.keys(THEMES);
+    window.setTheme(names[(names.indexOf(root.dataset.theme) + 1) % names.length]);
   });
 
   // Navigation
@@ -30,7 +33,14 @@
   burger.addEventListener('click', () => toggle(!menu.classList.contains('open')));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
-  const onScroll = () => $('#nav').classList.toggle('on', scrollY > 10);
+  const read = $('#read');
+  const line = $('.tl');
+  const onScroll = () => {
+    $('#nav').classList.toggle('on', scrollY > 10);
+    read.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`;
+    const box = line.getBoundingClientRect();
+    line.style.setProperty('--done', Math.min(1, Math.max(0, (innerHeight * 0.6 - box.top) / box.height)));
+  };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
@@ -74,7 +84,7 @@
   });
 
   // Reveal on scroll
-  const items = $$('.card, .ev, .cert, .gal .zoom, .browser, .phones, .vid');
+  const items = $$('.card, .ev, .cert, .browser, .phones, .vid, .term, .foot figure');
   const show = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -83,4 +93,42 @@
     }
   }, { rootMargin: '0px 0px -6% 0px' });
   items.forEach((el) => { el.classList.add('rv'); show.observe(el); });
+
+  if (!motion) return;
+
+  // Headings decode when they come into view.
+  const SIGNS = '01<>/#$%&*+=?';
+  const decode = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      decode.unobserve(entry.target);
+      const h = entry.target;
+      const text = h.textContent;
+      const start = performance.now();
+      h.setAttribute('aria-label', text);
+      const step = (now) => {
+        const solved = Math.floor(((now - start) / 650) * text.length);
+        h.textContent = [...text].map((c, i) => (i < solved || c === ' ' ? c : SIGNS[Math.floor(Math.random() * SIGNS.length)])).join('');
+        if (solved < text.length) requestAnimationFrame(step);
+        else h.textContent = text;
+      };
+      requestAnimationFrame(step);
+    }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  $$('h2').forEach((h) => decode.observe(h));
+
+  // Cards lean towards the mouse.
+  if (matchMedia('(pointer: fine)').matches) {
+    $$('.card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const b = card.getBoundingClientRect();
+        const x = (e.clientX - b.left) / b.width;
+        const y = (e.clientY - b.top) / b.height;
+        card.style.setProperty('--mx', `${x * 100}%`);
+        card.style.setProperty('--my', `${y * 100}%`);
+        card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 5}deg) translateY(-3px)`;
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
 })();
