@@ -4,7 +4,7 @@
   const root = document.documentElement;
 
   // Theme. Storage can be blocked, so the site must work without it.
-  const THEMES = { blue: 'shield', dark: 'moon', light: 'sun', matrix: 'matrix' };
+  const THEMES = { dark: 'moon', light: 'sun', matrix: 'matrix' };
   const motion = root.classList.contains('motion');
   const apply = (theme) => {
     root.dataset.theme = theme;

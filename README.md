@@ -12,7 +12,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no tracking.
 
 ```text
 index.html          all content
-css/site.css        design, blue, dark, light and matrix theme
+css/site.css        design, dark, light and matrix theme
 js/story.js         opening and the scroll story from Vienna to Cairo and back
 js/command.js       search and commands (Ctrl K or /), terminal
 js/cv.js            CV viewer

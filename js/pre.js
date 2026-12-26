@@ -9,7 +9,7 @@
     seen = sessionStorage.getItem('intro') === '1';
     sessionStorage.setItem('intro', '1');
   } catch { /* storage blocked: skip the opening */ }
-  root.dataset.theme = ['blue', 'dark', 'light', 'matrix'].includes(theme) ? theme : 'blue';
+  root.dataset.theme = ['dark', 'light', 'matrix'].includes(theme) ? theme : 'dark';
   root.classList.add('js');
   if (calm) return;
   root.classList.add('motion');
