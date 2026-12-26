@@ -117,7 +117,7 @@
   function applyProjectFilter(filter){
     projectCards.forEach(card=>{
       const cat = card.getAttribute('data-category') || 'all';
-      const show = filter === 'all' || cat === filter;
+      const show = filter === 'all' || cat.split(' ').includes(filter);
       card.classList.toggle('hide', !show);
     });
   }
@@ -189,7 +189,7 @@
       }
       if(lower === 'contact'){
         outputLine('email: dyabhosamm@gmail.com', 'p');
-        outputLine('phone: +20 109 360 1340', 'p');
+        outputLine('phone: +43 688 645 80147', 'p');
         outputLine('tip: use the contact form in the footer for fast replies.', 'p');
         return;
       }
