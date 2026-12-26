@@ -295,10 +295,12 @@ kbd{font:500 12.5px var(--mono);border:1px solid var(--line);border-radius:6px;p
 }
 @media (prefers-reduced-motion:reduce){html{background:var(--bg);scroll-behavior:auto}*{transition:none!important}}
 
-@media (max-width:1020px){
+@media (max-width:1240px){
   .burger{display:grid}
   #menu{position:absolute;inset:68px 0 auto;flex-direction:column;align-items:stretch;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px 22px;display:none}
   #menu.open{display:flex}#menu a:not(.btn){padding:13px 12px;font-size:17px}#menu .btn{justify-content:center;margin-top:8px}
+}
+@media (max-width:1020px){
   .card,.card.wide{grid-column:span 3}
   .find kbd{display:none}.find{width:42px;justify-content:center;padding:0}
   .hero-g{gap:44px}.ct,.yt{grid-template-columns:1fr;gap:56px}.phones{max-width:640px}
