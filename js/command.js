@@ -16,7 +16,7 @@
   };
   const cv = () => window.showCv('en');
   const lebenslauf = () => window.showCv('de');
-  const story = () => (window.playStory ? window.playStory() : jump('#projects'));
+  const story = () => (window.playStory ? window.playStory() : jump('#story'));
 
   // Each command returns lines to print. "leave" closes the search first, then acts.
   const COMMANDS = {
