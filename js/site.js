@@ -50,17 +50,26 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   $$('section[id]').forEach((s) => spy.observe(s));
 
-  // Project filter
-  const tabs = $$('.tabs button');
-  tabs.forEach((tab) => tab.addEventListener('click', () => {
-    const change = () => {
-      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-      $$('.group').forEach((g) => { g.hidden = tab.dataset.f !== 'all' && g.dataset.group !== tab.dataset.f; });
-      $$('.group:not([hidden]) .card').forEach((c) => c.classList.add('in'));
+  // Tabs show one group at a time.
+  $$('.tabs').forEach((bar) => {
+    const key = bar.dataset.for;
+    const tabs = $$('button', bar);
+    const groups = $$(`[data-${key}]`);
+    const choose = (tab) => {
+      const change = () => {
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+        groups.forEach((g) => {
+          g.hidden = g.dataset[key] !== tab.dataset.f;
+          if (!g.hidden) $$('.rv', g).forEach((c) => c.classList.add('in'));
+        });
+      };
+      if (motion && document.startViewTransition) document.startViewTransition(change);
+      else change();
     };
-    if (motion && document.startViewTransition) document.startViewTransition(change);
-    else change();
-  }));
+    tabs.forEach((tab) => tab.addEventListener('click', () => choose(tab)));
+    window.openTab = window.openTab || {};
+    window.openTab[key] = (name) => choose(tabs.find((t) => t.dataset.f === name));
+  });
 
   // Enlarge pictures
   const box = $('#box');
@@ -89,7 +98,7 @@
   });
 
   // Reveal on scroll
-  const items = $$('.card, .ev, .cert, .browser, .phones, .vid, .term, .foot figure');
+  const items = $$('.card, .tl li, .browser, .flow li, .vid, .term, .sk > div');
   const show = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -97,7 +106,11 @@
       show.unobserve(entry.target);
     }
   }, { rootMargin: '0px 0px -6% 0px' });
-  items.forEach((el) => { el.classList.add('rv'); show.observe(el); });
+  items.forEach((el) => {
+    el.classList.add('rv');
+    el.style.setProperty('--i', [...el.parentElement.children].indexOf(el) % 6);
+    show.observe(el);
+  });
 
   if (!motion) return;
 

@@ -39,6 +39,7 @@
 
   const N = chapters.length;
   const stage = $('.stage');
+  const flash = $('.flash');
   const map = $('.map');
   const [, , W, H] = map.getAttribute('viewBox').split(' ').map(Number);
   const cam = $('#cam');
@@ -57,6 +58,7 @@
     current = i;
     chapters.forEach((c, n) => { c.classList.toggle('on', n === i); c.classList.toggle('past', n < i); });
     ticks.forEach((t, n) => { t.classList.toggle('done', n <= i); if (n === i) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    if (i > 0) flash.animate([{ transform: 'translateX(-120%) skewX(-18deg)' }, { transform: 'translateX(320%) skewX(-18deg)' }], { duration: 900, easing: 'cubic-bezier(.5,0,.2,1)' });
     if (window.countNumbers) window.countNumbers(chapters[i]);
     story.classList.toggle('photo', !chapters[i].classList.contains('solo'));
   };

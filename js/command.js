@@ -80,7 +80,7 @@
   const log = $('#cmd-o');
   const items = [
     ...$$('#menu a').map((a) => ({ name: text(a), kind: 'Section', more: '', act: () => jump(a.hash) })),
-    { name: 'Skills', kind: 'Section', more: 'tools languages', act: () => jump('#skills') },
+    { name: 'Skills and languages', kind: 'Section', more: 'tools german arabic english', act: () => jump('#work') },
     { name: 'Play my story', kind: 'Action', more: 'intro film vienna cairo', act: story },
     { name: 'View CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
     { name: 'View Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
