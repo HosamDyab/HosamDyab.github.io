@@ -5,20 +5,19 @@
   const text = (el) => el.textContent.trim();
   const open = (url) => { window.open(url, '_blank', 'noopener'); };
   const jump = (hash) => { $(hash).scrollIntoView(); history.replaceState(null, '', hash); };
-  const save = (file, name) => { const a = document.createElement('a'); a.href = file; a.download = name; a.click(); };
 
   const LINKS = {
     github: 'https://github.com/HosamDyab',
     linkedin: 'https://www.linkedin.com/in/hosamdyab',
     youtube: 'https://www.youtube.com/@hosam-dyab.cybersecurity',
   };
-  const cv = () => save('assets/files/hosam-dyab-cv.pdf', 'Hosam Dyab CV.pdf');
-  const lebenslauf = () => save('assets/files/hosam-dyab-lebenslauf.pdf', 'Hosam Dyab Lebenslauf.pdf');
+  const cv = () => window.showCv('en');
+  const lebenslauf = () => window.showCv('de');
   const story = () => (window.playStory ? window.playStory() : jump('#story'));
 
   // Each command returns lines to print. "leave" closes the search first, then acts.
   const COMMANDS = {
-    help: () => ['whoami       who I am', 'story        play my story', 'projects     list all projects', 'certs        list certificates', 'skills       tools and languages', 'cv           download CV (English)', 'lebenslauf   download CV (German)', 'contact      email and phone', 'github | linkedin | youtube', 'theme dark | light | matrix', 'clear        empty the screen'],
+    help: () => ['whoami       who I am', 'story        play my story', 'projects     list all projects', 'certs        list certificates', 'skills       tools and languages', 'cv           read my CV (English)', 'lebenslauf   read my CV (German)', 'contact      email and phone', 'github | linkedin | youtube', 'theme blue | dark | light | matrix', 'clear        empty the screen'],
     whoami: () => ['Hosam Dyab, junior penetration tester in Vienna', 'eJPT certified. Computer Science graduate with distinction.', 'Works on security and artificial intelligence.'],
     status: () => ['Open to work in Vienna and remote'],
     projects: () => $$('.card h4').map((h) => `- ${text(h)}`),
@@ -41,7 +40,7 @@
     const input = raw.trim().toLowerCase();
     const theme = input.match(/^theme(?:\s+(\w+))?$/);
     if (theme) {
-      if (!window.setTheme(theme[1])) return { lines: ['Usage: theme dark | light | matrix'] };
+      if (!window.setTheme(theme[1])) return { lines: ['Usage: theme blue | dark | light | matrix'] };
       return { lines: [`Theme: ${theme[1]}`] };
     }
     if (input.startsWith('nmap')) return { lines: COMMANDS['nmap hosam']() };
@@ -83,8 +82,8 @@
     ...$$('#menu a').map((a) => ({ name: text(a), kind: 'Section', more: '', act: () => jump(a.hash) })),
     { name: 'Skills', kind: 'Section', more: 'tools languages', act: () => jump('#skills') },
     { name: 'Play my story', kind: 'Action', more: 'intro film vienna cairo', act: story },
-    { name: 'Download CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
-    { name: 'Download Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
+    { name: 'View CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
+    { name: 'View Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
     { name: 'Write an email', kind: 'Action', more: 'contact hire job', act: () => { location.href = 'mailto:dyabhosamm@gmail.com'; } },
     ...$$('.card').map((c) => ({ name: text($('h4', c)), kind: 'Project', more: `${text($('p', c))} ${text($('.card-f span', c))}`, act: () => open($('h4 a', c).href) })),
     { name: 'ClassTrack website', kind: 'Project', more: 'graduation flutter face qr', act: () => open('https://hosamdyab.github.io/ClassTrack/') },
@@ -92,7 +91,7 @@
     { name: 'eJPT, Junior Penetration Tester', kind: 'Certificate', more: 'ine', act: () => jump('#certificates') },
     ...$$('.vid').map((v) => ({ name: text($('b', v)), kind: 'Video', more: 'youtube', act: () => open(v.href) })),
     ...Object.entries(LINKS).map(([k, url]) => ({ name: { github: 'GitHub', linkedin: 'LinkedIn', youtube: 'YouTube channel' }[k], kind: 'Link', more: k, act: () => open(url) })),
-    ...['dark', 'light', 'matrix'].map((t) => ({ name: `Theme: ${t}`, kind: 'Theme', more: '', act: () => window.setTheme(t) })),
+    ...['blue', 'dark', 'light', 'matrix'].map((t) => ({ name: `Theme: ${t}`, kind: 'Theme', more: '', act: () => window.setTheme(t) })),
   ];
   let found = [];
   let active = 0;
@@ -137,7 +136,7 @@
     }
     mark();
   };
-  run.known = (q) => /^(theme\s+(dark|light|matrix)|nmap.*|sudo.*)$/.test(q) || Object.hasOwn(COMMANDS, q);
+  run.known = (q) => /^(theme\s+(blue|dark|light|matrix)|nmap.*|sudo.*)$/.test(q) || Object.hasOwn(COMMANDS, q);
 
   const execute = (raw) => {
     const result = run(raw);

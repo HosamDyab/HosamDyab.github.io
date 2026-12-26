@@ -4,7 +4,7 @@
   const root = document.documentElement;
 
   // Theme. Storage can be blocked, so the site must work without it.
-  const THEMES = { dark: 'moon', light: 'sun', matrix: 'matrix' };
+  const THEMES = { blue: 'shield', dark: 'moon', light: 'sun', matrix: 'matrix' };
   const motion = root.classList.contains('motion');
   const apply = (theme) => {
     root.dataset.theme = theme;
@@ -15,7 +15,7 @@
     if (!Object.hasOwn(THEMES, theme || '')) return false;
     if (motion && document.startViewTransition) document.startViewTransition(() => apply(theme));
     else apply(theme);
-    try { localStorage.setItem('site-theme', theme); } catch { /* not remembered */ }
+    try { localStorage.setItem('look', theme); } catch { /* not remembered */ }
     return true;
   };
   $('#theme').addEventListener('click', () => {
@@ -53,8 +53,13 @@
   // Project filter
   const tabs = $$('.tabs button');
   tabs.forEach((tab) => tab.addEventListener('click', () => {
-    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-    $$('.group').forEach((g) => { g.hidden = tab.dataset.f !== 'all' && g.dataset.group !== tab.dataset.f; });
+    const change = () => {
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+      $$('.group').forEach((g) => { g.hidden = tab.dataset.f !== 'all' && g.dataset.group !== tab.dataset.f; });
+      $$('.group:not([hidden]) .card').forEach((c) => c.classList.add('in'));
+    };
+    if (motion && document.startViewTransition) document.startViewTransition(change);
+    else change();
   }));
 
   // Enlarge pictures
@@ -96,26 +101,28 @@
 
   if (!motion) return;
 
-  // Headings decode when they come into view.
-  const SIGNS = '01<>/#$%&*+=?';
-  const decode = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      decode.unobserve(entry.target);
-      const h = entry.target;
-      const text = h.textContent;
-      const start = performance.now();
-      h.setAttribute('aria-label', text);
-      const step = (now) => {
-        const solved = Math.floor(((now - start) / 650) * text.length);
-        h.textContent = [...text].map((c, i) => (i < solved || c === ' ' ? c : SIGNS[Math.floor(Math.random() * SIGNS.length)])).join('');
-        if (solved < text.length) requestAnimationFrame(step);
-        else h.textContent = text;
-      };
-      requestAnimationFrame(step);
-    }
-  }, { rootMargin: '0px 0px -12% 0px' });
-  $$('h2').forEach((h) => decode.observe(h));
+  // Numbers count to their value each time they come into view.
+  const count = (el) => {
+    const end = Number(el.dataset.n);
+    const from = Number(el.dataset.from);
+    const digits = (el.dataset.n.split('.')[1] || '').length;
+    const start = performance.now();
+    const id = String(start);
+    el.dataset.run = id;
+    const step = (now) => {
+      if (el.dataset.run !== id) return;
+      const t = Math.min(1, (now - start) / 1500);
+      const v = from + (end - from) * (1 - (1 - t) ** 4);
+      el.textContent = v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  window.countNumbers = (box) => $$('[data-n]', box).forEach(count);
+  const numbers = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) count(entry.target);
+  }, { threshold: 0.6 });
+  $$('.facts [data-n], .nums [data-n]').forEach((el) => numbers.observe(el));
 
   // Cards lean towards the mouse.
   if (matchMedia('(pointer: fine)').matches) {

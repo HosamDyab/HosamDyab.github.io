@@ -12,13 +12,13 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no tracking.
 
 ```text
 index.html          all content
-css/site.css        design, dark, light and matrix theme
+css/site.css        design, blue, dark, light and matrix theme
 js/story.js         opening and the scroll story from Vienna to Cairo and back
 js/command.js       search and commands (Ctrl K or /), terminal
+js/cv.js            CV viewer
 js/background.js    moving network behind the page
 js/site.js          menu, project filter, picture viewer, theme
 assets/images/      photos, project screenshots, certificates
-assets/files/       CV in English and German
 ```
 
 - A strict Content-Security-Policy: no inline scripts or styles, and only fonts and video thumbnails come from other hosts

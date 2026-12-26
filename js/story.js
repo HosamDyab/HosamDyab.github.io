@@ -37,24 +37,8 @@
   const calm = !root.classList.contains('motion');
   if (calm) return;
 
-  // Words rise one after the other.
-  chapters.forEach((ch) => {
-    const h = ch.querySelector('h3');
-    const text = h.textContent;
-    h.setAttribute('aria-label', text);
-    h.replaceChildren(...text.split(' ').flatMap((word, i) => {
-      const outer = document.createElement('span');
-      const inner = document.createElement('span');
-      outer.setAttribute('aria-hidden', 'true');
-      outer.className = 'word';
-      inner.textContent = word;
-      inner.style.transitionDelay = `${120 + i * 70}ms`;
-      outer.append(inner);
-      return [outer, ' '];
-    }));
-  });
-
   const N = chapters.length;
+  const stage = $('.stage');
   const map = $('.map');
   const [, , W, H] = map.getAttribute('viewBox').split(' ').map(Number);
   const cam = $('#cam');
@@ -73,6 +57,7 @@
     current = i;
     chapters.forEach((c, n) => { c.classList.toggle('on', n === i); c.classList.toggle('past', n < i); });
     ticks.forEach((t, n) => { t.classList.toggle('done', n <= i); if (n === i) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    if (window.countNumbers) window.countNumbers(chapters[i]);
     story.classList.toggle('photo', !chapters[i].classList.contains('solo'));
   };
 
@@ -80,6 +65,9 @@
   const update = () => {
     const top = story.getBoundingClientRect().top;
     if (top > innerHeight || top < -story.offsetHeight) return;
+    // The scene opens like a curtain while it scrolls in.
+    const shut = clamp(top / innerHeight);
+    stage.style.clipPath = shut ? `inset(${shut * 8}% ${shut * 12}% 0 round ${shut * 60}px)` : '';
     const p = clamp(-top / range()) * (N - 1);
     select(Math.round(p));
     // Travel: Vienna to Cairo at the start, back again at the end.
