@@ -328,7 +328,7 @@ const termLines = [
   { t:'', cls:'' },
   { t:'$ cat status.txt', cls:'c' },
   { t:'> OPEN TO ENGAGEMENTS', cls:'p' },
-  { t:'> Cairo, Egypt · Remote · Freelance', cls:'p' },
+  { t:'> Vienna, Austria · Remote · Freelance', cls:'p' },
 ];
 const allowedTermClasses = new Set(['c', 'p', 'ok', '']);
 function appendTermLine(container, text, cls){

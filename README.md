@@ -2,7 +2,7 @@
 
 [![Live Site](https://img.shields.io/badge/Live-hosamdyab.github.io-2f5edb?style=for-the-badge)](https://hosamdyab.github.io)
 [![eJPT](https://img.shields.io/badge/Certified-eJPT-f2c14e?style=for-the-badge)](https://ine.com)
-[![Location](https://img.shields.io/badge/Location-Cairo%2C%20Egypt-8b93a3?style=for-the-badge)](https://www.google.com/maps/place/Cairo)
+[![Location](https://img.shields.io/badge/Location-Vienna%2C%20Austria-8b93a3?style=for-the-badge)](https://www.google.com/maps/place/Vienna)
 
 Personal portfolio for **Hosam Dyab**, a Junior Penetration Tester and aspiring Security Engineer. The site is a static GitHub Pages project built with semantic HTML, modular CSS, and modular vanilla JavaScript.
 
