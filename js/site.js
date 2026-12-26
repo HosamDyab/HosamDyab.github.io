@@ -34,12 +34,9 @@
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
   const read = $('#read');
-  const line = $('.tl');
   const onScroll = () => {
     $('#nav').classList.toggle('on', scrollY > 10);
     read.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`;
-    const box = line.getBoundingClientRect();
-    line.style.setProperty('--done', Math.min(1, Math.max(0, (innerHeight * 0.6 - box.top) / box.height)));
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -98,7 +95,7 @@
   });
 
   // Reveal on scroll
-  const items = $$('.card, .ev figure, .hon figure, .tl li, .browser, .flow li, .vid, .term, .sk > div');
+  const items = $$('.card, .browser, .flow li, .vid, .term');
   const show = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -135,7 +132,7 @@
   const numbers = new IntersectionObserver((entries) => {
     for (const entry of entries) if (entry.isIntersecting) count(entry.target);
   }, { threshold: 0.6 });
-  $$('.facts [data-n], .nums [data-n]').forEach((el) => numbers.observe(el));
+  $$('.facts [data-n], .nums [data-n], .pn-s [data-n]').forEach((el) => numbers.observe(el));
 
   // Cards lean towards the mouse.
   if (matchMedia('(pointer: fine)').matches) {

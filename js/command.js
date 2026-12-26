@@ -21,9 +21,9 @@
     whoami: () => ['Hosam Dyab, junior penetration tester in Vienna', 'eJPT certified. Computer Science graduate with distinction.', 'Works on security and artificial intelligence.'],
     status: () => ['Open to work in Vienna and remote'],
     projects: () => $$('.card h4').map((h) => `- ${text(h)}`),
-    certs: () => [text($('.ejpt h3')), ...$$('.cert figcaption b, .hon b').map(text)].map((c) => `+ ${c}`),
-    skills: () => $$('.sk > div').map((d) => `${text($('dt', d))}: ${$$('span', d).map(text).join(', ')}`),
-    languages: () => ['Arabic: native', 'English: fluent', 'German: good'],
+    certs: () => ['eJPT, Junior Penetration Tester', ...$$('.cert').map((c) => c.dataset.name)].map((c) => `+ ${c}`),
+    skills: () => $$('.mt-l li').map((d) => `${text($('h3', d))}: ${$$('.tags span', d).map(text).join(', ')}`),
+    languages: () => ['Arabic: first language', 'German: second language', 'English: very good'],
     contact: () => ['dyabhosamm@gmail.com', '+43 688 645 80147', 'linkedin.com/in/hosamdyab'],
     'nmap hosam': () => ['Host is up. Location: Vienna, Austria', 'PORT     STATE  SERVICE', '22/tcp   open   penetration-testing', '80/tcp   open   web-security', '443/tcp  open   ai-security', '8080/tcp open   new-job', 'Host seems ready for an interview'],
     ls: () => $$('main section[id]').map((s) => s.id),
@@ -80,14 +80,14 @@
   const log = $('#cmd-o');
   const items = [
     ...$$('#menu a').map((a) => ({ name: text(a), kind: 'Section', more: '', act: () => jump(a.hash) })),
-    { name: 'Skills and languages', kind: 'Section', more: 'tools german arabic english', act: () => jump('#work') },
+    { name: 'Languages', kind: 'Section', more: 'german deutsch arabic english', act: () => jump('#languages') },
     { name: 'Play my story', kind: 'Action', more: 'intro film vienna cairo', act: story },
     { name: 'View CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
     { name: 'View Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
     { name: 'Write an email', kind: 'Action', more: 'contact hire job', act: () => { location.href = 'mailto:dyabhosamm@gmail.com'; } },
     ...$$('.card').map((c) => ({ name: text($('h4', c)), kind: 'Project', more: `${text($('p', c))} ${text($('.card-f span', c))}`, act: () => open($('h4 a', c).href) })),
     { name: 'ClassTrack website', kind: 'Project', more: 'graduation flutter face qr', act: () => open('https://hosamdyab.github.io/ClassTrack/') },
-    ...$$('.cert').map((c) => ({ name: text($('b', c)), kind: 'Certificate', more: text($('figcaption span', c)), act: () => $('.zoom', c).click() })),
+    ...$$('.cert').map((c) => ({ name: c.dataset.name, kind: 'Certificate', more: c.dataset.info, act: () => $('.zoom', c).click() })),
     { name: 'eJPT, Junior Penetration Tester', kind: 'Certificate', more: 'ine', act: () => jump('#certificates') },
     ...$$('.vid').map((v) => ({ name: text($('b', v)), kind: 'Video', more: 'youtube', act: () => open(v.href) })),
     ...Object.entries(LINKS).map(([k, url]) => ({ name: { github: 'GitHub', linkedin: 'LinkedIn', youtube: 'YouTube channel' }[k], kind: 'Link', more: k, act: () => open(url) })),
@@ -113,7 +113,7 @@
     const q = input.value.trim().toLowerCase();
     log.hidden = true;
     list.hidden = false;
-    found = q ? items.map((item) => ({ item, s: score(item, q) })).filter((x) => x.s).sort((a, b) => b.s - a.s).map((x) => x.item) : items.slice(0, 13);
+    found = q ? items.map((item) => ({ item, s: score(item, q) })).filter((x) => x.s).sort((a, b) => b.s - a.s).map((x) => x.item) : items.slice(0, 14);
     if (q && run.known(q)) found.unshift({ name: q, kind: 'Command', act: null });
     active = 0;
     list.replaceChildren(...found.slice(0, 40).map((item, i) => {
