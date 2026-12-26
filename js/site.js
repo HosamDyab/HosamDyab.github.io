@@ -54,7 +54,7 @@
     for (const p of parts) {
       if (p.getBoundingClientRect().top > innerHeight * 0.45) break;
       part = p;
-      link = links.find((a) => a.hash === `#${p.id}`) || link;
+      link = links.find((a) => a.hash === (p.id === 'home' ? '#classtrack' : `#${p.id}`)) || link;
     }
     if (scrollY + innerHeight > root.scrollHeight - 4) link = links.at(-1);
     links.forEach((a) => { a.classList.toggle('at', a === link); if (a === link) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });

@@ -35,15 +35,20 @@
   const road = $('.jr');
   const svg = $('.jr-s', road);
   const [dots, gold] = $$('path', svg);
-  const lamp = $('circle', svg);
+  const lamp = $$('circle', svg);
   const stopsOnRoad = $$('.jr-i', road);
   let roadLength = 0;
+  let heights = [];
+  // Cards that lie on top of each other, the six steps, the rows of phones
+  const cards = $$('.st-i');
+  const rows = $$('.flow').map((el) => ({ el, items: $$('li', el) }));
 
   const measure = () => {
     way = Math.max(0, track.scrollWidth - innerWidth);
     walk.style.height = `${innerHeight + way}px`;
     const box = road.getBoundingClientRect();
     const points = $$('.jr-n', road).map((n) => { const b = n.getBoundingClientRect(); return [b.left + b.width / 2 - box.left, b.top + b.height / 2 - box.top]; });
+    heights = points.map((q) => q[1]);
     const x = points[0][0];
     points.unshift([x, 0]);
     points.push([points.at(-1)[0], box.height]);
@@ -60,7 +65,7 @@
   const steps = $$('.mt-l li');
   const arcs = $$('.ring path:not(.r1)');
   const number = $('.ring b');
-  let step = -1;
+  let step = -2;
 
   const update = () => {
     const H = innerHeight;
@@ -69,18 +74,21 @@
       el.style.setProperty('--p', clamp((H - b.top) / (H + b.height)).toFixed(3));
       const e = clamp((H - b.top) / Math.min(H * 0.62, b.height + H * 0.25));
       el.style.setProperty('--e', (1 - (1 - e) ** 2).toFixed(3));
+      if (el.matches('.op')) el.classList.toggle('lit', e > 0.9);
     }
 
     const w = walk.getBoundingClientRect();
     if (w.top < H && w.bottom > 0) {
       const t = way ? clamp(-w.top / way) : 0;
       track.style.transform = `translate3d(${-t * way}px,0,0)`;
-      track.style.setProperty('--h', ((t * way + innerWidth * 0.5) / track.scrollWidth).toFixed(4));
+      // The light starts at the edge, walks in the middle and leaves on the other side.
+      const tip = innerWidth * (clamp(t / 0.07) + clamp((t - 0.93) / 0.07)) / 2;
+      track.style.setProperty('--h', ((t * way + tip) / track.scrollWidth).toFixed(4));
       panels.forEach((p) => {
         const b = p.getBoundingClientRect();
         const middle = (b.left + b.width / 2 - innerWidth / 2) / innerWidth;
         p.style.setProperty('--q', clamp(middle, -1, 1).toFixed(3));
-        p.classList.toggle('lit', b.left < innerWidth * 0.5);
+        p.classList.toggle('lit', b.left + 11 <= tip);
       });
     }
 
@@ -93,26 +101,47 @@
       for (let i = 0; i < 14; i += 1) { const m = (lo + hi) / 2; if (gold.getPointAtLength(m).y < t * r.height) lo = m; else hi = m; }
       const at = gold.getPointAtLength(lo);
       gold.style.strokeDashoffset = 1 - lo / roadLength;
-      lamp.setAttribute('cx', at.x);
-      lamp.setAttribute('cy', at.y);
-      stopsOnRoad.forEach((s) => { const b = s.getBoundingClientRect(); s.classList.toggle('lit', b.top + b.height / 2 < H * 0.6); });
+      lamp.forEach((c) => { c.setAttribute('cx', at.x); c.setAttribute('cy', at.y); });
+      // A stop is done the moment the light touches its point, not earlier and not later.
+      stopsOnRoad.forEach((s, i) => s.classList.toggle('lit', at.y >= heights[i] - 4));
     }
 
-    const list = steps[0].getBoundingClientRect();
-    if (list.top < H * 1.2 && steps.at(-1).getBoundingClientRect().bottom > 0) {
-      let i = 0;
-      steps.forEach((s, n) => { if (s.getBoundingClientRect().top < H * 0.55) i = n; });
+    if (cards[0].getBoundingClientRect().top < H && cards.at(-1).getBoundingClientRect().bottom > 0) {
+      const boxes = cards.map((c) => c.getBoundingClientRect());
+      cards.forEach((c, i) => {
+        c.classList.toggle('lit', boxes[i].top < H * 0.55);
+        const next = boxes[i + 1];
+        c.style.setProperty('--c', next ? clamp((boxes[i].bottom - next.top) / boxes[i].height).toFixed(3) : 0);
+      });
+    }
+
+    for (const { el, items } of rows) {
+      const b = el.getBoundingClientRect();
+      if (!b.height || b.top > H * 1.1 || b.bottom < 0) continue;
+      const f = clamp((H * 0.86 - b.top) / (H * 0.5)) * items.length;
+      items.forEach((li, i) => { li.style.setProperty('--f', clamp(f - i).toFixed(3)); li.classList.toggle('lit', f > i + 0.04); });
+    }
+
+    const boxes = steps.map((s) => s.getBoundingClientRect());
+    if (boxes[0].top < H * 1.2 && boxes.at(-1).bottom > 0) {
+      const y = H * 0.55;
+      let i = -1;
+      steps.forEach((s, n) => {
+        s.style.setProperty('--f', clamp((y - boxes[n].top) / boxes[n].height).toFixed(3));
+        if (y - boxes[n].top >= 45) i = n;
+      });
       if (i !== step) {
         step = i;
-        steps.forEach((s, n) => s.classList.toggle('on', n === i));
+        steps.forEach((s, n) => { s.classList.toggle('on', n === Math.max(i, 0)); s.classList.toggle('lit', n <= i); });
         arcs.forEach((a, n) => a.classList.toggle('on', n <= i));
-        number.textContent = i + 1;
+        number.textContent = Math.max(i, 0) + 1;
       }
     }
 
     let here = stops[0];
     stops.forEach((s) => { if (s.el.getBoundingClientRect().top < H * 0.5) here = s; });
-    stops.forEach((s) => s.a.classList.toggle('at', s === here));
+    const chapter = stops.indexOf(here);
+    stops.forEach((s, i) => { s.a.classList.toggle('at', i === chapter); s.a.classList.toggle('past', i < chapter); });
   };
 
   let queued = false;
@@ -125,6 +154,7 @@
   new ResizeObserver(again).observe(road);
   measure();
   update();
+  $$('.tabs').forEach((t) => t.addEventListener('click', ask));
 
   // Keyboard users: bring the focused panel of the sideways walk into view.
   track.addEventListener('focusin', (e) => {

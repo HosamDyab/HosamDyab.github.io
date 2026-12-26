@@ -16,7 +16,7 @@
   };
   const cv = () => window.showCv('en');
   const lebenslauf = () => window.showCv('de');
-  const story = () => (window.playStory ? window.playStory() : jump('#story'));
+  const story = () => (window.playStory ? window.playStory() : jump('#projects'));
 
   // Each command returns lines to print. "leave" closes the search first, then acts.
   const COMMANDS = {
@@ -24,7 +24,7 @@
     whoami: () => ['Hosam Dyab, junior penetration tester in Vienna', 'eJPT certified. Computer Science graduate with distinction.', 'Works on security and artificial intelligence.'],
     status: () => ['Open to work in Vienna and remote'],
     projects: () => $$('.card h4').map((h) => `- ${text(h)}`),
-    certs: () => ['eJPT, Junior Penetration Tester', ...$$('.cert').map((c) => c.dataset.name)].map((c) => `+ ${c}`),
+    certs: () => $$('.cert').map((c) => c.dataset.name).toSpliced(1, 0, 'eJPT, Junior Penetration Tester').map((c) => `+ ${c}`),
     skills: () => $$('.mt-l li').map((d) => `${text($('h3', d))}: ${$$('.tags span', d).map(text).join(', ')}`),
     languages: () => ['Arabic: first language', 'German: second language', 'English: very good'],
     contact: () => ['dyabhosamm@gmail.com', '+43 688 645 80147', 'linkedin.com/in/hosamdyab'],

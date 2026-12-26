@@ -116,7 +116,7 @@
     };
     run = requestAnimationFrame(step);
   };
-  const beginning = () => $('#story').offsetTop;
+  const beginning = () => $('#top').nextElementSibling.offsetTop;
 
   const updates = $$('.story').map(film);
   let queued = false;
