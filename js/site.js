@@ -98,7 +98,7 @@
   });
 
   // Reveal on scroll
-  const items = $$('.card, .tl li, .browser, .flow li, .vid, .term, .sk > div');
+  const items = $$('.card, .ev figure, .hon figure, .tl li, .browser, .flow li, .vid, .term, .sk > div');
   const show = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;

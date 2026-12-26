@@ -21,7 +21,7 @@
     whoami: () => ['Hosam Dyab, junior penetration tester in Vienna', 'eJPT certified. Computer Science graduate with distinction.', 'Works on security and artificial intelligence.'],
     status: () => ['Open to work in Vienna and remote'],
     projects: () => $$('.card h4').map((h) => `- ${text(h)}`),
-    certs: () => [text($('.ejpt h3')), ...$$('.cert figcaption b, .more b').map(text)].map((c) => `+ ${c}`),
+    certs: () => [text($('.ejpt h3')), ...$$('.cert figcaption b, .hon b').map(text)].map((c) => `+ ${c}`),
     skills: () => $$('.sk > div').map((d) => `${text($('dt', d))}: ${$$('span', d).map(text).join(', ')}`),
     languages: () => ['Arabic: native', 'English: fluent', 'German: good'],
     contact: () => ['dyabhosamm@gmail.com', '+43 688 645 80147', 'linkedin.com/in/hosamdyab'],
