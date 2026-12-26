@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play ctf-lab in your browser | Hosam Dyab</title>
+<meta name="description" content="Twelve security puzzles in your browser: web, crypto, forensics, reversing and AI. No account, no installation. Designed by Hosam Dyab.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="theme-color" content="#04060b">
+<link rel="canonical" href="https://hosamdyab.github.io/play/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hosamdyab.github.io/play/">
+<meta property="og:title" content="Can you find all 12 flags?">
+<meta property="og:description" content="Security puzzles in your browser, designed by Hosam Dyab. No account, no installation.">
+<meta property="og:image" content="https://hosamdyab.github.io/play/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/brand/mark.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="play.css">
+<script src="labs.js" defer></script>
+<script src="play.js" defer></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="../"><img src="../assets/brand/mark.png" alt="" width="36" height="36">Hosam Dyab</a><a class="btn line" href="https://github.com/HosamDyab/ctf-lab" target="_blank" rel="noopener">Star it on GitHub</a></header>
+<main>
+<section class="intro">
+  <h1>Can you find all 12 flags?</h1>
+  <p>Each puzzle hides a text such as <code>LAB{example}</code>. Find it, and you get the points, the lesson and the fix. Everything runs in your browser, and nobody sees your answers.</p>
+  <div class="score"><p><b id="points">0</b> of <span id="total">0</span> points</p><div class="bar"><i id="bar"></i></div><p><b id="solved">0</b> of <span id="count">12</span> solved</p></div>
+</section>
+<div class="desk">
+  <nav id="list" aria-label="Challenges"></nav>
+  <article id="view" tabindex="-1" aria-live="polite"></article>
+</div>
+</main>
+<footer><p>Designed by <a href="../">Hosam Dyab</a>, Vienna. The same puzzles run <a href="https://github.com/HosamDyab/ctf-lab" target="_blank" rel="noopener">offline in Python</a>, with solvers and tests.</p><button type="button" id="reset">Start again</button></footer>
+</body>
+</html>

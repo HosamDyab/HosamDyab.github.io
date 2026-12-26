@@ -1,0 +1,3 @@
+known text:  Dear guest, the museum is closed on Monday. We hope to see you on another day.
+ciphertext A: d77857171aff17019c802c042edce7a0f8e5bf85de8650874dffaa79e13e07a629be79570f8e539f6c845427af09a59bb61ab32d984987b2637a6dfdc4cadcacab0e26d5fe34913144a1e05af1dc
+ciphertext B: d77857171ad00d178e992c0437d1e7f4b5fda9c0ca9f509a56bae967e73b07b027f15b36009a529568a20e6e9509da9ebc0bb87eb349c9a4596b24e9cec2dc81b05c299be528902716efeb4feddc

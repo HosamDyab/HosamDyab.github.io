@@ -17,7 +17,7 @@
 
   // Each command returns lines to print. "leave" closes the search first, then acts.
   const COMMANDS = {
-    help: () => ['whoami       who I am', 'story        play my story', 'projects     list all projects', 'certs        list certificates', 'skills       tools and languages', 'cv           read my CV (English)', 'lebenslauf   read my CV (German)', 'contact      email and phone', 'github | linkedin | youtube', 'theme dark | light | matrix', 'clear        empty the screen'],
+    help: () => ['whoami       who I am', 'story        play my story', 'ctf          play my CTF in the browser', 'projects     list all projects', 'certs        list certificates', 'skills       tools and languages', 'cv           read my CV (English)', 'lebenslauf   read my CV (German)', 'contact      email and phone', 'github | linkedin | youtube', 'theme dark | light | matrix', 'clear        empty the screen'],
     whoami: () => ['Hosam Dyab, junior penetration tester in Vienna', 'eJPT certified. Computer Science graduate with distinction.', 'Works on security and artificial intelligence.'],
     status: () => ['Open to work in Vienna and remote'],
     projects: () => $$('.card h4').map((h) => `- ${text(h)}`),
@@ -29,6 +29,7 @@
     ls: () => $$('main section[id]').map((s) => s.id),
     sudo: () => ['hosam is already root here. Try: contact'],
     story: { leave: story },
+    ctf: { leave: () => { location.href = 'play/'; } },
     cv: { leave: cv },
     lebenslauf: { leave: lebenslauf },
     github: { leave: () => open(LINKS.github) },
@@ -82,6 +83,7 @@
     ...$$('#menu a').map((a) => ({ name: text(a), kind: 'Section', more: '', act: () => jump(a.hash) })),
     { name: 'Languages', kind: 'Section', more: 'german deutsch arabic english', act: () => jump('#languages') },
     { name: 'Play my story', kind: 'Action', more: 'intro film vienna cairo', act: story },
+    { name: 'Play my CTF', kind: 'Action', more: 'capture the flag puzzles challenges ctf-lab', act: () => { location.href = 'play/'; } },
     { name: 'View CV (English)', kind: 'Action', more: 'resume pdf', act: cv },
     { name: 'View Lebenslauf (German)', kind: 'Action', more: 'cv deutsch pdf', act: lebenslauf },
     { name: 'Write an email', kind: 'Action', more: 'contact hire job', act: () => { location.href = 'mailto:dyabhosamm@gmail.com'; } },
